@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scoring a gravitational-wave search</title>
-<meta name="claude:search" content="An illustrated reference explaining how a machine-learning gravitational-wave search is scored: the data pipeline from detector noise to a sensitivity curve, what happens inside the AresGW network, how false-alarm rate and sensitive distance are computed, and why those numbers vary. Includes a glossary and an ordered reading list. Like a study guide or primer with diagrams.">
+<meta name="claude:search" content="An illustrated reference explaining how a machine-learning gravitational-wave search is scored: the data pipeline from detector noise to a sensitivity curve, what happens inside the AresGW network, how false-alarm rate and sensitive distance are computed, and why those numbers vary, plus the next research steps and which results could be published. Includes a glossary and an ordered reading list. Like a study guide or primer with diagrams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -123,6 +123,7 @@ td:first-child{font-weight:600;white-space:nowrap}
   <a href="#scoring">How the score works</a>
   <a href="#findings">What the paper found</a>
   <a href="#status">Where we are</a>
+  <a href="#next">Phase 2 and publishing</a>
   <a href="#glossary">Glossary</a>
   <a href="#reading">What to read</a>
 </nav>
@@ -294,9 +295,81 @@ td:first-child{font-weight:600;white-space:nowrap}
   <h2>Where this project is</h2>
   <div class="phases">
     <div class="done"><small>Done 2026-12-23</small><b>Phase 0</b><p>Whole pipeline on simulated noise, 1 hour of data. Runs in 75 s on the Mac Studio, with GPU inference matching the original exactly.</p></div>
-    <div><small>Next · noise file downloading</small><b>Phase 1</b><p>Reproduce the reference dataset on real O3a noise. Pass if the reference dataset gives 2892 detections and 1574.94 Mpc, as published.</p></div>
-    <div><small>Later</small><b>Phase 2</b><p>More draws, other MLGWSC-1 entries, and the open gap: O4 real noise, which no deep-learning search has been evaluated on.</p></div>
+    <div><small>Under way · noise file downloading</small><b>Phase 1</b><p>Reproduce the reference dataset on real O3a noise. Pass if it gives exactly 2892 detections and 1574.94 Mpc, as published.</p></div>
+    <div><small>Later · needs a go-ahead</small><b>Phase 2</b><p>Extend: a longer-background test, other MLGWSC-1 entries, and O4 real noise, which no deep-learning search has been evaluated on. See the next section.</p></div>
   </div>
+
+  <div class="cols" style="margin-top:28px">
+    <div>
+      <h3 style="margin-top:0">Phase 1 targets: an exact match, not a range</h3>
+      <p>The reference dataset is offset 0, noise and injection seed 2514409456, slide buffer 240. Our data generation is bit-for-bit repeatable, so the numbers should come out identical to the paper's.</p>
+      <table>
+        <thead><tr><th>FAR</th><th>Detections</th><th>Distance (Mpc)</th></tr></thead>
+        <tbody>
+          <tr><td>1/month</td><td>2892 → <b>3475</b></td><td>1574.94 → <b>1590.60</b></td></tr>
+          <tr><td>10/month</td><td>3879</td><td>1632.87</td></tr>
+          <tr><td>100/month</td><td>5436</td><td>1816.48</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:8px">First value: as published, real events still in the background. After the arrow: all known events removed. From the paper's Tables 1, 2 and 7; 95,719 injections. The widely quoted 2913 ± 23 and 1574.6 ± 6.5 are averages over ten datasets, not this one.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">What Phase 1 will also check</h3>
+      <ol class="steps" style="grid-template-columns:minmax(0,1fr)">
+        <li><b>Which weights</b><span>They say "AresGW model 1" from the public repo, which is <code>improved_d4_model</code>. If the numbers miss, rerun with the original <code>d4_model</code>: about 4 h on the GPU.</span></li>
+        <li><b>Which scoring code</b><span>They scored with a notebook and the <code>sage</code> repo's <code>evaluator.py</code>, not the challenge's own script. That file has been rewritten since, so we use the version from before the paper (commit 251f6b03, July 2024).</span></li>
+        <li><b>Silent skips in event removal</b><span>Their cleaning code removes a known event only if it finds exactly one background trigger near it. With zero or several, it moves on without a word, leaving a real signal in the "clean" background. We will count how often that happens.</span></li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap">
+  <h2>Phase 2, and what could be published</h2>
+  <p>Three ways to extend the paper, from cheapest to most valuable, then a frank look at what would be worth writing up.</p>
+  <table class="stack">
+    <thead><tr><th>Direction</th><th>What it takes</th><th>Cost</th><th>Value on its own</th></tr></thead>
+    <tbody>
+      <tr><td>More draws on O3a</td><td>Generate more month-long datasets from the same noise file to tighten the paper's wide confidence intervals.</td><td>Compute only, ~14 h per dataset</td><td>Low: refines their numbers, nothing new</td></tr>
+      <tr><td>Other MLGWSC-1 entries</td><td>Run the same tests on the other teams' searches. The paper covered only AresGW.</td><td>Depends on each team</td><td>Good, but blocked unless they released code (the challenge didn't require it)</td></tr>
+      <tr><td>O4 real noise</td><td>Build an O4 version of the 94 GB noise file from public GWOSC data: download several TB, pick clean stretches, apply quality vetoes, package in the challenge format. Then evaluate.</td><td>Weeks of data engineering</td><td>High: nobody has done it, and whoever builds the dataset sets the benchmark</td></tr>
+    </tbody>
+  </table>
+
+  <h3>The cheap idea: a longer background</h3>
+  <div class="cols">
+    <div>
+      <p>The paper's cure for noisy results is "test on many independent datasets". It never mentions time slides or a longer background, and it explains the variation only as statistical variance.</p>
+      <p>The mechanism is simpler. With one month of background, the FAR 1/month threshold is the score of the single loudest false alarm, so it jumps with every new month of noise. The standard practice in gravitational-wave searches is to build years of background by sliding one detector against the other many times. Then the same threshold rests on a hundred events instead of one, and should barely move.</p>
+      <p>Testing that needs no new data: different noise seeds at the same offset <em>are</em> different time slides of the same noise. Background inference on the GPU costs about 2 hours per month of background.</p>
+      <p class="note">Caveat: time slides are well known, and some machine-learning searches (Aframe, for example) already use them. Whether anyone has applied them to this benchmark problem has to be checked before claiming it is new.</p>
+    </div>
+    <figure style="margin-top:0">
+      <svg class="diag" viewBox="0 0 520 250" role="img" aria-label="Top: one month of background, where the FAR 1 per month threshold sits at the single loudest event. Bottom: a hundred months from time slides, where the threshold sits at the hundredth loudest event, inside a dense region, so it is stable.">
+        <text x="0" y="18" font-size="13" font-weight="600" fill="currentColor">1 month of background</text>
+        <line x1="10" y1="80" x2="510" y2="80" stroke="currentColor" stroke-width="1.3"/>
+        <g id="bg1" stroke="currentColor" stroke-width="1.3"></g>
+        <text x="0" y="140" font-size="13" font-weight="600" fill="currentColor">100 months from time slides</text>
+        <line x1="10" y1="205" x2="510" y2="205" stroke="currentColor" stroke-width="1.3"/>
+        <g id="bg2" stroke="currentColor" stroke-width="0.9" opacity="0.8"></g>
+        <g id="thr" font-size="12"></g>
+        <text x="510" y="244" font-size="12" text-anchor="end" fill="var(--soft)">score →</text>
+      </svg>
+      <figcaption>Illustration. FAR 1/month means "one event per month above the line". With one month that is the single loudest event (top). With a hundred months it is the hundredth loudest, inside a dense crowd of events (bottom), so a new noise draw barely moves it.</figcaption>
+    </figure>
+  </div>
+
+  <h3>What is publishable, honestly</h3>
+  <table class="stack">
+    <thead><tr><th>Result</th><th>Verdict</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 1 reproduction succeeds</td><td>No</td><td>It validates our setup but adds nothing new. If it fails to match, that is worth a short comment.</td></tr>
+      <tr><td>Silent skips in event removal</td><td>Maybe, small</td><td>Only if Phase 1 shows real events actually slipping through. A finding, not a paper.</td></tr>
+      <tr><td>Longer background removes the variation</td><td>Possibly</td><td>A concrete methods result, cheap on the O3a data already downloading. Needs the literature check first.</td></tr>
+      <tr><td>O4 dataset + first O4 evaluation</td><td>Strongest</td><td>New dataset, first deep-learning evaluation on O4 noise, and the variation analysis repeated there. The biggest job.</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:16px"><b>Plan:</b> finish Phase 1, run the longer-background test on O3a, check the literature, then decide on O4. If the background result holds up and is new, it and O4 together make a solid paper.</p>
 </div></section>
 
 <section class="band" id="glossary"><div class="wrap">
@@ -355,6 +428,20 @@ td:first-child{font-weight:600;white-space:nowrap}
   let f = '';
   for (let i = 0; i < 46; i++) { const s = 0.62 + 0.38 * rnd() ** 0.6; f += `<circle cx="${xs(Math.min(s, 0.999)).toFixed(1)}" cy="${(52 + rnd() * 26).toFixed(1)}" r="3.2"/>`; }
   document.getElementById('fgd').innerHTML = f;
+
+  // longer-background illustration: one month vs one hundred months of background
+  const xb = s => 10 + s * 500;
+  const tail = () => 1 - (rnd() ** 0.08);   // most events low, a thin loud tail
+  const one = Array.from({ length: 40 }, () => 0.06 + 0.9 * tail()).sort((a, b) => b - a);
+  const many = Array.from({ length: 1400 }, () => 0.06 + 0.9 * tail()).sort((a, b) => b - a);
+  document.getElementById('bg1').innerHTML = one.map(s => `<line x1="${xb(s).toFixed(1)}" y1="80" x2="${xb(s).toFixed(1)}" y2="${(80 - 14 - rnd() * 18).toFixed(1)}"/>`).join('');
+  document.getElementById('bg2').innerHTML = many.map(s => `<line x1="${xb(s).toFixed(1)}" y1="205" x2="${xb(s).toFixed(1)}" y2="${(205 - 8 - rnd() * 16).toFixed(1)}"/>`).join('');
+  const t1 = xb(one[0]), t2 = xb(many[99]);
+  document.getElementById('thr').innerHTML =
+    `<line x1="${t1.toFixed(1)}" y1="30" x2="${t1.toFixed(1)}" y2="96" stroke="var(--sig)" stroke-width="2" stroke-dasharray="4 3"/>` +
+    `<text x="${(t1 + 6).toFixed(1)}" y="40" fill="var(--sig)">threshold = loudest event</text>` +
+    `<line x1="${t2.toFixed(1)}" y1="152" x2="${t2.toFixed(1)}" y2="221" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/>` +
+    `<text x="${(t2 + 6).toFixed(1)}" y="166" fill="var(--acc)">threshold = 100th loudest</text>`;
 
   // CV range bars (values from arXiv:2509.05283 as summarised in docs/plan.md)
   const rows = [
