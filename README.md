@@ -17,6 +17,7 @@ and Stergioulas (Aristotle University of Thessaloniki).
 | Folder | Contents |
 |---|---|
 | `docs/` | `plan.md` is the staged plan — read it first. Dated notes alongside it. |
+| `docs/explainer/` | Illustrated primer: the pipeline, how the score is computed, glossary, reading list. Open `index.html` in a browser. |
 | `scripts/` | Setup and run scripts |
 | `results/` | Sensitivity plots (event and metric files are not committed) |
 
