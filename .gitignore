@@ -1,0 +1,21 @@
+# Data and large outputs live outside the repo ($LIGO_WORK); never commit strain or event files
+data/
+*.hdf
+*.hdf5
+*.h5
+*.gwf
+*.log
+
+# Results: only curated plots are committed
+results/*
+!results/phase0_*.png
+
+# Python / environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local tooling and OS
+.claude/settings.local.json
+.DS_Store

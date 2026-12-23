@@ -1,0 +1,81 @@
+# LIGO — Robustness of Gravitational-Wave Search Sensitivity Evaluations
+
+How reliable are the sensitivity numbers that machine-learning gravitational-wave searches are
+compared on? One 2025 preprint says: much less than the published figures imply. Varying nothing
+but which month of detector noise you drew moves the detection count by a coefficient of
+variation of **14.7–39.1%** at a false-alarm rate of 1/month. The same work found the benchmark
+background was **contaminated with real gravitational-wave events** — removing a single one moved
+the headline number from 2913 to 3471.
+
+That study covers one algorithm, on one noise epoch, with ten dataset draws. This project
+reproduces it, then extends it — most importantly to **O4 real noise, which no deep-learning
+search has ever been evaluated on**.
+
+Reference: [arXiv:2509.05283](https://arxiv.org/abs/2509.05283), Koloniari, Lazaridis, Paschalidis
+and Stergioulas (Aristotle University of Thessaloniki).
+
+| Folder | Contents |
+|---|---|
+| `docs/` | `plan.md` is the staged plan — read it first. Dated notes alongside it. |
+| `scripts/` | Setup and run scripts |
+| `results/` | Sensitivity plots (event and metric files are not committed) |
+
+Large files (strain data, the Python environment, the upstream clones) live outside the repo,
+under `$LIGO_WORK` (default `/Volumes/Machine Learning/ligo`). Peak working set is ~265 GB;
+datasets are generated, evaluated and deleted, since the published seeds regenerate them exactly.
+
+## Status
+
+**Phase 0 passed (2026-12-23).** The full pipeline runs natively on Apple Silicon, with no
+container and no CUDA, in 75 seconds. Phases 1 and 2 have not started.
+
+| Phase | What | Cost | Exit test |
+|---|---|---|---|
+| **0** ✅ | Prove the toolchain on simulated noise, 1 hour of data | Free, no big download | A sensitivity plot comes out without an error |
+| **1** | Reproduce the AUTh reference result on O3a real noise | ~179 GB, ~14 h per dataset | Land inside **2913 ± 23** detections and **1574.6 ± 6.5 Mpc** at FAR 1/month |
+| **2** | Extend: more draws, other MLGWSC-1 submissions, **O4 real noise** | Multi-TB for O4 | — |
+
+What Phase 0 found, in brief (full record: [`docs/2026-12-22_phase0_notes.md`](docs/2026-12-22_phase0_notes.md)):
+
+- **PyCBC from Dec 2021 needs Python 3.9** and 2021-era dependencies. Its own dependencies are
+  unpinned, so a fresh install breaks. Working pins: `scripts/phase0_constraints.txt`.
+- **AresGW's `test.py` does not load its default weights.** A variable-scope bug raises
+  `UnboundLocalError` unless `--weights` is passed, contrary to its README.
+- **AresGW runs on Apple's GPU** via [`scripts/aresgw_infer.py`](scripts/aresgw_infer.py). The float64
+  whitening stays on the CPU, since MPS has no float64, and the network runs on MPS. Output matches
+  upstream `test.py` on CPU, giving an identical sensitivity curve, and it runs ~80x faster.
+- **Data generation is deterministic per seed:** regenerated strain is bit-identical.
+
+![Phase 0 sensitivity curve, CPU vs GPU](results/phase0_sensitivity_cpu_vs_mps.png)
+
+## Quick start
+
+Tested on macOS arm64 (M2 Max). Linux should work but is untested. Requires [`uv`](https://github.com/astral-sh/uv).
+
+```sh
+# Phase 0: clones upstream, builds the env, generates 1 h of simulated data,
+# runs AresGW model 1, evaluates and plots to results/phase0_sensitivity.png
+LIGO_WORK=/path/to/scratch bash scripts/phase0_smoke_test.sh
+# ARES_DEVICE=cpu for the upstream-equivalent CPU path; cuda:0 is accepted but untested
+```
+
+## The two upstream repositories
+
+| Repo | Purpose |
+|---|---|
+| [`gwastro/ml-mock-data-challenge-1`](https://github.com/gwastro/ml-mock-data-challenge-1) (branch `master`) | Data generation and evaluation. Apache-2.0. Dormant since 2022-09-23. |
+| [`vivinousi/gw-detection-deep-learning`](https://github.com/vivinousi/gw-detection-deep-learning) (branch `master`) | AresGW model 1. Apache-2.0. **Pretrained weights included — no training needed** (`trained_models/improved_d4_model`). |
+
+Plus [`gitlab.com/Alexandra1120/aresgw-variance`](https://gitlab.com/Alexandra1120/aresgw-variance)
+for the AUTh seeds, offsets and real-event times, needed from Phase 1 onward.
+
+## Why this is publishable even if the collaboration has done it internally
+
+Independent groups publish on LIGO open data routinely — the OGC catalogs, the IAS pipeline,
+61 third-party events absent from GWTC-3, and a "Community Catalogs" section on GWOSC's own
+event portal for non-LVK authors. See [`docs/plan.md`](docs/plan.md).
+
+## License
+
+Apache-2.0, matching both upstream projects. `scripts/aresgw_infer.py` adapts code from AresGW
+(Nousi et al., Apache-2.0); see its header.

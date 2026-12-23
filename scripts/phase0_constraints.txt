@@ -1,0 +1,11 @@
+# Phase 0 pins: keep 2021-era PyCBC (commit efeaeb6, Dec 2021) on dependencies of its vintage.
+# Python 3.9, macOS arm64 (3.10 removed PyLong_FromUnicode, needed by python-ligo-lw 1.7.1).
+numpy>=1.21,<1.23   # astropy 4.3 uses np.asscalar (removed in 1.23)
+scipy<1.10
+astropy>=4.3,<5.0   # PyCBC 2021 uses astropy.cosmology.parameters (removed in 5.0)
+h5py<3.9
+matplotlib<3.7
+cython<3
+setuptools<70
+python-ligo-lw==1.7.1   # as pinned by the challenge; 1.8 removed IDTypes, which PyCBC 2021 imports. Needs Python <=3.9.
+pegasus-wms>=5.0.1,<5.1   # PyCBC lists it; pycbc_create_injections imports Pegasus.api
