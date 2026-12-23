@@ -119,6 +119,7 @@ td:first-child{font-weight:600;white-space:nowrap}
 
 <nav class="scroll" aria-label="Sections">
   <a href="#pipeline">The pipeline</a>
+  <a href="#signal">A real signal</a>
   <a href="#inside">Inside AresGW</a>
   <a href="#scoring">How the score works</a>
   <a href="#findings">What the paper found</a>
@@ -217,6 +218,36 @@ td:first-child{font-weight:600;white-space:nowrap}
     <figcaption>The search is run on data with and without the hidden signals. Background events tell you how often it raises a false alarm. Foreground events, checked against the answer key, tell you what it catches. The red box at the bottom is the output the field compares.</figcaption>
   </figure>
   <p class="note" style="margin-top:14px">Real noise only gives you one O3a run. MLGWSC-1 makes more data from it by shifting one detector's noise in time relative to the other's (a "time slide"). A real signal then no longer lines up in both detectors. The <em>slide buffer</em> is the stretch at the edge of each segment that is held back to make room for the shift.</p>
+</div></section>
+
+<section class="band" id="signal"><div class="wrap">
+  <h2>What a real signal looks like: GW150914 in both detectors</h2>
+  <p>This is the first detection, 14 September 2015: two black holes of about 36 and 29 solar masses merging 1.3 billion light-years away. The data is the public 32-second release from GWOSC, plotted with <code>scripts/plot_gw150914.py</code>. Hanford is on top, Livingston below.</p>
+  <figure>
+    <img src="gw150914_h1_l1.png" alt="Four rows of plots of GW150914. Rows one and two: raw strain in H1 and L1 shows only slow noise of about 5e-19, while the whitened and band-passed strain shows a chirp of about 7 noise standard deviations just after time zero. Row three: H1 and L1 overlaid after shifting L1 by 7 ms and inverting it; the two chirps line up. Row four: time-frequency plots in which a bright track rises from about 35 Hz to 250 Hz within about 0.2 s." style="width:100%;height:auto;border-radius:10px;background:#fff">
+    <figcaption>Left column: raw strain, where the signal is invisible. Right column: the same data whitened and band-passed 35–350 Hz. Middle: the two detectors aligned. Bottom: frequency against time.</figcaption>
+  </figure>
+  <div class="cols" style="margin-top:18px">
+    <div>
+      <p><b>Raw data hides it.</b> Below about 30 Hz the noise, mostly ground motion, is about a thousand times larger than the signal. Livingston also sits on a constant offset.</p>
+      <p><b>Whitening reveals it.</b> Divide by the noise spectrum so the noise is flat, then band-pass. The chirp now stands at about 7–8 times the noise level in each detector. AresGW does this same step before the network sees the data.</p>
+    </div>
+    <div>
+      <p><b>The two detectors agree.</b> Shift Livingston by 7 ms and invert it, and the traces line up. The 7 ms is the travel time between sites about 3000 km apart (at most 10 ms). The inversion comes from how the two detectors' arms are oriented.</p>
+      <p><b>Why it is called a chirp.</b> The frequency sweeps up from about 35 to about 250 Hz as the orbit shrinks, then stops at the merger. Heavy black-hole pairs like this one spend only about 0.2 s in the band. Lighter pairs spend seconds, and neutron-star pairs a minute or more (GW170817: about 100 s).</p>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">Why not just correlate the two detectors?</h3>
+  <p>The intuition is right: the signal is common to both detectors and the noise is not. Every real search uses that fact, but plain cross-correlation of H1 against L1 is the weakest way to do it.</p>
+  <ul>
+    <li><b>Both inputs are noisy.</b> Cross-correlating two noisy copies gives signal×signal plus three terms containing noise. A matched filter instead correlates each detector against a clean template of the expected waveform, so only one of the two inputs is noisy. In DSP terms, it is the difference between an energy or radiometer detector and a matched filter. For a short burst at a signal-to-noise ratio of about 8 per detector, the matched filter wins by a wide margin.</li>
+    <li><b>The detectors do not see identical copies.</b> Each has a different orientation, so the signal arrives with a different amplitude and sign, and with a delay of up to ±10 ms. A useful comparison has to allow for all three.</li>
+    <li><b>What the searches actually do.</b> Template searches such as PyCBC and GstLAL filter each detector, then demand <em>coincidence</em>: triggers in both within the light-travel window, with consistent masses. <em>Coherent</em> methods combine the detectors directly. Coherent WaveBurst (cWB) does this with no templates, and it is the closest thing to your idea. Its first alert for GW150914 came from that method.</li>
+    <li><b>Where plain cross-correlation does win.</b> The search for a stochastic background, the hiss from countless unresolved mergers, cross-correlates H1 and L1 over months. There the signal looks like noise, so no template exists.</li>
+    <li><b>AresGW.</b> The network takes both detectors as two input channels, so it can learn the coincidence for itself, but nothing forces it to.</li>
+    <li><b>The same fact underlies time slides.</b> Shift L1 by more than 10 ms and any real coincidence is destroyed, while the noise statistics stay the same. That is how one stretch of real noise becomes many months of signal-free background.</li>
+  </ul>
+  <p class="note">One caveat on "the noise does not correlate": mostly true, but not entirely. Global magnetic resonances (the Schumann resonances) and the 60 Hz power grid reach both sites. This matters mainly for the stochastic search.</p>
 </div></section>
 
 <section class="band" id="inside"><div class="wrap">
@@ -466,6 +497,9 @@ td:first-child{font-weight:600;white-space:nowrap}
     ['Sensitive distance', 'Radius of the sphere whose volume matches what the search can detect.', 'Second headline metric, in Mpc. Reference dataset: 1574.94.'],
     ['Mpc', 'Megaparsec, about 3.26 million light-years.', '1,575 Mpc is about 5 billion light-years.'],
     ['Chirp mass', 'The mass combination that sets how fast the chirp sweeps up.', 'Used to weight sensitive volume.'],
+    ['Coincidence', 'Requiring a trigger in both detectors within the light-travel time (about 10 ms) with consistent parameters.', 'How template searches reject single-detector glitches.'],
+    ['Coherent search', 'Combining the detectors\' data directly, allowing for each one\'s delay, amplitude and sign.', 'cWB does this without templates.'],
+    ['Matched filter', 'Correlating the whitened data against a template of the expected waveform. Optimal for a known signal in Gaussian noise.', 'The classical LIGO method that AresGW is compared with.'],
     ['Time slide', 'Shifting one detector against the other so real signals no longer line up.', 'How MLGWSC-1 makes many datasets from one noise file.'],
     ['Coefficient of variation', 'Standard deviation ÷ mean.', 'The paper\'s measure of how much results move.'],
     ['GWTC', 'Gravitational-Wave Transient Catalog, the LVK event list. GWTC-6.0 is latest.', 'Defines which real events to remove from the noise.'],
