@@ -19,3 +19,6 @@ __pycache__/
 # Local tooling and OS
 .claude/settings.local.json
 .DS_Store
+
+# Private project instructions (personal details): keep local
+CLAUDE.md
