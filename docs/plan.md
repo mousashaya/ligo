@@ -24,9 +24,10 @@ offsets, then re-ran the AresGW deep-learning search on all of them. Two finding
    distance is far more stable (under ~4% throughout), so the choice of metric can matter
    more than the choice of model.
 2. **The MLGWSC-1 background was contaminated with real gravitational-wave events.**
-   GWTC-2 events had been removed but roughly 37 known events remained. Removing
-   GW190511_125545 alone moved the detection count from 2913 ± 23 to 3471 ± 273. An
-   earlier reanalysis reporting 2892 becomes 3475 once the background is properly cleaned.
+   GWTC-2 events had been removed but 37 known events remained. Removing all of them moved
+   the mean detection count from 2913 ± 23 to 3471 ± 27; GW190511_125545 is named as the main
+   driver. For the reference dataset alone: 2892 becomes 3475. (Corrected 2026-12-23; this
+   line previously said "± 273" and "that event alone".)
 
 Their own stated limitations are the opening: **one algorithm (AresGW model 1), one noise
 epoch (O3a), ten datasets per category.** MLGWSC-1 had multiple submissions. O4 strain is
@@ -199,12 +200,16 @@ week.
    dataset 4, ~95,700 injections.
 4. Run inference, evaluate, and compare against the AUTh reference figures:
 
-   | Metric, at FAR 1/month | AUTh reference value |
-   |---|---|
-   | Detections | **2913 ± 23** |
-   | Sensitive distance | **1574.6 ± 6.5 Mpc** |
+   | Reference dataset, FAR 1/month | As published (contaminated) | All known events removed |
+   |---|---|---|
+   | Detections | **2892** (of 95,719 injections) | **3475** |
+   | Sensitive distance | **1574.94 Mpc** | **1590.60 Mpc** |
 
-**Exit test:** the numbers land inside those margins. If they do, the harness is validated
+   (Paper Tables 1, 2, 7. 2913 ± 23 and 1574.6 ± 6.5 are means over the ten
+   identical-noise datasets, not the reference dataset's own values. Corrected 2026-12-23.)
+
+**Exit test:** generation is bit-for-bit deterministic, so aim for an exact match. Small
+differences would point to the evaluation code, not the data. If they do, the harness is validated
 and everything downstream is mechanical. If they don't, that is itself a finding, obtained
 cheaply.
 

@@ -282,11 +282,11 @@ td:first-child{font-weight:600;white-space:nowrap}
   <div class="rb"><div class="axis"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div></div>
   <p>This follows from the single-loudest-event mechanism above. Changing the injections leaves the background alone, so the threshold barely moves. Changing the noise changes the loudest false alarm itself.</p>
   <h3>2. The benchmark background still contained real signals</h3>
-  <p>GWTC-2 events were removed from the MLGWSC-1 noise, but about 37 known events remained. Removing one, GW190511_125545:</p>
+  <p>GWTC-2 events were removed from the MLGWSC-1 noise, but 37 known events remained. Removing them all (one, GW190511_125545, did most of the damage) changed the mean over ten injection sets:</p>
   <div class="figs">
-    <div><span class="big">2913</span><small>detections ± 23, as published, with the event still in the background</small></div>
-    <div><span class="big">3471</span><small>detections ± 273, after removing that one event</small></div>
-    <div><span class="big">+19%</span><small>from one event out of a month of data</small></div>
+    <div><span class="big">2913</span><small>detections ± 23, with real events still in the background</small></div>
+    <div><span class="big">3471</span><small>detections ± 27, after removing all known events</small></div>
+    <div><span class="big">+19%</span><small>mostly from one loud event in a month of data</small></div>
   </div>
 </div></section>
 
@@ -294,7 +294,7 @@ td:first-child{font-weight:600;white-space:nowrap}
   <h2>Where this project is</h2>
   <div class="phases">
     <div class="done"><small>Done 2026-12-23</small><b>Phase 0</b><p>Whole pipeline on simulated noise, 1 hour of data. Runs in 75 s on the Mac Studio, with GPU inference matching the original exactly.</p></div>
-    <div><small>Next · noise file downloading</small><b>Phase 1</b><p>Reproduce the reference dataset on real O3a noise. Pass if we land inside 2913 ± 23 detections and 1574.6 ± 6.5 Mpc.</p></div>
+    <div><small>Next · noise file downloading</small><b>Phase 1</b><p>Reproduce the reference dataset on real O3a noise. Pass if the reference dataset gives 2892 detections and 1574.94 Mpc, as published.</p></div>
     <div><small>Later</small><b>Phase 2</b><p>More draws, other MLGWSC-1 entries, and the open gap: O4 real noise, which no deep-learning search has been evaluated on.</p></div>
   </div>
 </div></section>
@@ -376,7 +376,7 @@ td:first-child{font-weight:600;white-space:nowrap}
     ['Trigger / event', 'A moment the search flags, with a score. Events are clustered triggers.', 'test.py output: time, stat, var.'],
     ['Ranking statistic', 'The score used to order events.', 'AresGW network output, 0–1.'],
     ['FAR', 'False-alarm rate: background events above a score, per unit time.', 'Headline operating point is 1 per month.'],
-    ['Sensitive distance', 'Radius of the sphere whose volume matches what the search can detect.', 'Second headline metric, in Mpc. Reference: 1574.6 ± 6.5.'],
+    ['Sensitive distance', 'Radius of the sphere whose volume matches what the search can detect.', 'Second headline metric, in Mpc. Reference dataset: 1574.94.'],
     ['Mpc', 'Megaparsec, about 3.26 million light-years.', '1,575 Mpc is about 5 billion light-years.'],
     ['Chirp mass', 'The mass combination that sets how fast the chirp sweeps up.', 'Used to weight sensitive volume.'],
     ['Time slide', 'Shifting one detector against the other so real signals no longer line up.', 'How MLGWSC-1 makes many datasets from one noise file.'],

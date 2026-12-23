@@ -33,7 +33,7 @@ container and no CUDA, in 75 seconds. Phases 1 and 2 have not started.
 | Phase | What | Cost | Exit test |
 |---|---|---|---|
 | **0** ✅ | Prove the toolchain on simulated noise, 1 hour of data | Free, no big download | A sensitivity plot comes out without an error |
-| **1** | Reproduce the AUTh reference result on O3a real noise | ~179 GB, ~14 h per dataset | Land inside **2913 ± 23** detections and **1574.6 ± 6.5 Mpc** at FAR 1/month |
+| **1** | Reproduce the AUTh reference result on O3a real noise | ~179 GB, ~14 h per dataset | Match the reference dataset: **2892** detections and **1574.94 Mpc** at FAR 1/month (3475 and 1590.60 Mpc once real events are removed) |
 | **2** | Extend: more draws, other MLGWSC-1 submissions, **O4 real noise** | Multi-TB for O4 | — |
 
 What Phase 0 found, in brief (full record: [`docs/2026-12-22_phase0_notes.md`](docs/2026-12-22_phase0_notes.md)):
