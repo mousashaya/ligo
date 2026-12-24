@@ -27,13 +27,13 @@ datasets are generated, evaluated and deleted, since the published seeds regener
 
 ## Status
 
-**Phase 0 passed (2026-12-23).** The full pipeline runs natively on Apple Silicon, with no
-container and no CUDA, in 75 seconds. Phases 1 and 2 have not started.
+**Phase 0 passed (2026-12-23). Phase 1 passed (2026-12-24). Phase 2 under way.** The full
+pipeline runs natively on Apple Silicon, with no container and no CUDA.
 
 | Phase | What | Cost | Exit test |
 |---|---|---|---|
 | **0** ✅ | Prove the toolchain on simulated noise, 1 hour of data | Free, no big download | A sensitivity plot comes out without an error |
-| **1** | Reproduce the AUTh reference result on O3a real noise | ~179 GB, ~14 h per dataset | Match the reference dataset: **2892** detections and **1574.94 Mpc** at FAR 1/month (3475 and 1590.60 Mpc once real events are removed) |
+| **1** ✅ | Reproduce the AUTh reference result on O3a real noise | ~179 GB, ~14 h per dataset | Match the reference dataset: **2892** detections and **1574.94 Mpc** at FAR 1/month (3475 and 1590.60 Mpc once real events are removed) |
 | **2** | Extend: more draws, other MLGWSC-1 submissions, **O4 real noise** | Multi-TB for O4 | — |
 
 What Phase 0 found, in brief (full record: [`docs/2026-12-22_phase0_notes.md`](docs/2026-12-22_phase0_notes.md)):
@@ -46,6 +46,18 @@ What Phase 0 found, in brief (full record: [`docs/2026-12-22_phase0_notes.md`](d
   whitening stays on the CPU, since MPS has no float64, and the network runs on MPS. Output matches
   upstream `test.py` on CPU, giving an identical sensitivity curve, and it runs ~80x faster.
 - **Data generation is deterministic per seed:** regenerated strain is bit-identical.
+
+What Phase 1 found (full record: [`docs/2026-12-24_phase1_results.md`](docs/2026-12-24_phase1_results.md)):
+
+- **Every published number for the reference dataset reproduces** to within one injection or
+  0.22 Mpc, using the paper's scoring logic ([`scripts/p1_score_auth.py`](scripts/p1_score_auth.py)).
+- **The paper's two metrics use different thresholds.** Its detection counts sit at the loudest
+  background event (zero false alarms above), its sensitive distances at the next one down (one
+  above), although its own equations define both at the same FAR. On the reference month the
+  loudest background event is the Livingston copy of the real event GW190511_125545.
+- **The event-removal code's silent-skip path had no effect** on this dataset.
+- Side test: AresGW gives top scores to chirps present in **one detector only**
+  ([`docs/2026-12-23_single_detector_test.md`](docs/2026-12-23_single_detector_test.md)).
 
 ![Phase 0 sensitivity curve, CPU vs GPU](results/phase0_sensitivity_cpu_vs_mps.png)
 

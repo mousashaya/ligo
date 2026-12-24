@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to read: gravitational-wave search primer</title>
+<meta name="claude:search" content="An ordered reading list for learning how gravitational-wave searches are analysed and scored: seven papers and tutorials, from the physics of the first detection through detector noise, matched filtering, deep-learning searches and the MLGWSC-1 benchmark. Each entry has a link and a short note on why to read it and how much.">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f0);--soft:light-dark(#5b5f6b,#a6a9b8);--line:light-dark(#d9dbe2,#2c2f44);--panel:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f9bff);--sig:light-dark(#d81b5a,#ff7aa2);--night:#0b1020}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
+h2{font-size:clamp(26px,3.4vw,36px);margin-top:.2em}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--acc)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.reading li{margin:0 0 14px;max-width:80ch}
+.reading b{display:block}
+.reading span{color:var(--soft);font-size:15px}
+.note{font-size:14px;color:var(--soft)}
+.reading{padding-left:1.3em}
+.back{display:inline-block;margin-bottom:18px;min-height:44px;line-height:44px}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <a class="back" href="index.html">← Back to the primer</a>
+  <h1>What to read, in order</h1>
+  <p>You already know the physics from the outreach videos. These fill in the data-analysis detail, from the ground up. All links checked 2026-12-23.</p>
+  <ol class="reading">
+    <li><b><a href="https://arxiv.org/abs/1608.01940">The basic physics of the binary black hole merger GW150914</a></b><span>LVK, Annalen der Physik 2017. Short, readable, back-of-envelope: why the chirp looks the way it does and what chirp mass means. Start here.</span></li>
+    <li><b><a href="https://arxiv.org/abs/1908.11170">A guide to LIGO–Virgo detector noise and extraction of transient gravitational-wave signals</a></b><span>LVK, Class. Quantum Grav. 2020. The most useful one for you. PSDs, whitening, glitches and matched filtering, worked on real data, with companion code. It is the DSP behind everything above.</span></li>
+    <li><b><a href="https://gwosc.org/tutorials/">GWOSC tutorials and the Open Data Workshop notebooks</a></b><span>Hands-on Jupyter notebooks: load strain, plot a PSD, whiten, find GW150914. The workshop material is at github.com/gw-odw. Do one or two, not all.</span></li>
+    <li><b><a href="https://arxiv.org/abs/1712.06041">Matching matched filtering with deep networks</a></b><span>Gabbard et al., PRL 2018. The paper that started deep-learning GW detection: a CNN matches the classical method on simulated noise. Short.</span></li>
+    <li><b><a href="https://arxiv.org/abs/2209.11146">MLGWSC-1: the first ML gravitational-wave search mock data challenge</a></b><span>Schäfer et al. 2022. The benchmark itself. Read the dataset and evaluation sections closely; skim the per-team descriptions.</span></li>
+    <li><b><a href="https://arxiv.org/abs/2211.01520">Deep residual networks for gravitational wave detection</a></b><span>Nousi et al., PRD 2023. AresGW model 1: the architecture in the &quot;Inside&quot; section above.</span></li>
+    <li><b><a href="https://arxiv.org/abs/2509.05283">Robustness of sensitivity evaluations for gravitational wave detection algorithms</a></b><span>Koloniari et al. 2025. The paper this project reproduces. Read last: by then every figure in it will make sense.</span></li>
+  </ol>
+</div></main>
+</body>
+</html>

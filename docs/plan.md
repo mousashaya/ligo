@@ -1,6 +1,6 @@
 # LIGO / AresGW sensitivity-robustness project — staged plan
 
-**Status: Phase 0 PASSED 2026-12-22 (see `2026-12-22_phase0_notes.md`). Phases 1–2 deferred until the tomato / plant-disease work clears.**
+**Status: Phase 0 PASSED 2026-12-22 (`2026-12-22_phase0_notes.md`). Phase 1 PASSED 2026-12-24 (`2026-12-24_phase1_results.md`). Phase 2 authorized 2026-12-24, starting with the matched-threshold variance test.**
 Written 2026-12-22. Everything below was verified on that date unless marked as an estimate.
 
 ---

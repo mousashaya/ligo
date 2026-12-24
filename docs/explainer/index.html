@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scoring a gravitational-wave search</title>
-<meta name="claude:search" content="An illustrated reference explaining how a machine-learning gravitational-wave search is scored: the data pipeline from detector noise to a sensitivity curve, what happens inside the AresGW network, how false-alarm rate and sensitive distance are computed, and why those numbers vary, plus the next research steps and which results could be published. Includes a glossary and an ordered reading list. Like a study guide or primer with diagrams.">
+<meta name="claude:search" content="An illustrated reference explaining how a machine-learning gravitational-wave search is scored: the data pipeline from detector noise to a sensitivity curve, what happens inside the AresGW network, how false-alarm rate and sensitive distance are computed, and why those numbers vary, plus the next research steps and which results could be published. Includes a glossary and links to a separate ordered reading list. Like a study guide or primer with diagrams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -126,7 +126,7 @@ td:first-child{font-weight:600;white-space:nowrap}
   <a href="#status">Where we are</a>
   <a href="#next">Phase 2 and publishing</a>
   <a href="#glossary">Glossary</a>
-  <a href="#reading">What to read</a>
+  <a href="reading.html">What to read</a>
 </nav>
 
 <main>
@@ -326,8 +326,8 @@ td:first-child{font-weight:600;white-space:nowrap}
   <h2>Where this project is</h2>
   <div class="phases">
     <div class="done"><small>Done 2026-12-23</small><b>Phase 0</b><p>Whole pipeline on simulated noise, 1 hour of data. Runs in 75 s on the Mac Studio, with GPU inference matching the original exactly.</p></div>
-    <div><small>Under way · noise file downloading</small><b>Phase 1</b><p>Reproduce the reference dataset on real O3a noise. Pass if it gives exactly 2892 detections and 1574.94 Mpc, as published.</p></div>
-    <div><small>Later · needs a go-ahead</small><b>Phase 2</b><p>Extend: a longer-background test, other MLGWSC-1 entries, and O4 real noise, which no deep-learning search has been evaluated on. See the next section.</p></div>
+    <div class="done"><small>Done 2026-12-24</small><b>Phase 1</b><p>Reproduced every published number for the reference dataset, to within one injection. Found that the paper's detection counts and distances use different thresholds: the loudest background event, which here is the real event GW190511, against the next one down.</p></div>
+    <div><small>Under way · started 2026-12-24</small><b>Phase 2</b><p>Extend: a longer-background test, other MLGWSC-1 entries, and O4 real noise, which no deep-learning search has been evaluated on. See the next section.</p></div>
   </div>
 
   <div class="cols" style="margin-top:28px">
@@ -413,8 +413,8 @@ td:first-child{font-weight:600;white-space:nowrap}
 
 <section class="band" id="reading"><div class="wrap">
   <h2>What to read, in order</h2>
-  <p>You already know the physics from the outreach videos. These fill in the data-analysis detail, from the ground up. All links checked 2026-12-23.</p>
-  <ol class="reading" id="rd"></ol>
+  <p>Seven papers and tutorials, from the physics of the first detection to the paper this project reproduces, each with a note on why and how much to read.</p>
+  <p><a href="reading.html"><b>Open the reading list →</b></a></p>
 </div></section>
 </main>
 
@@ -511,16 +511,6 @@ td:first-child{font-weight:600;white-space:nowrap}
   ];
   document.getElementById('gl').innerHTML = gl.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
 
-  const rd = [
-    ['The basic physics of the binary black hole merger GW150914', 'https://arxiv.org/abs/1608.01940', 'LVK, Annalen der Physik 2017. Short, readable, back-of-envelope: why the chirp looks the way it does and what chirp mass means. Start here.'],
-    ['A guide to LIGO–Virgo detector noise and extraction of transient gravitational-wave signals', 'https://arxiv.org/abs/1908.11170', 'LVK, Class. Quantum Grav. 2020. The most useful one for you. PSDs, whitening, glitches and matched filtering, worked on real data, with companion code. It is the DSP behind everything above.'],
-    ['GWOSC tutorials and the Open Data Workshop notebooks', 'https://gwosc.org/tutorials/', 'Hands-on Jupyter notebooks: load strain, plot a PSD, whiten, find GW150914. The workshop material is at github.com/gw-odw. Do one or two, not all.'],
-    ['Matching matched filtering with deep networks', 'https://arxiv.org/abs/1712.06041', 'Gabbard et al., PRL 2018. The paper that started deep-learning GW detection: a CNN matches the classical method on simulated noise. Short.'],
-    ['MLGWSC-1: the first ML gravitational-wave search mock data challenge', 'https://arxiv.org/abs/2209.11146', 'Schäfer et al. 2022. The benchmark itself. Read the dataset and evaluation sections closely; skim the per-team descriptions.'],
-    ['Deep residual networks for gravitational wave detection', 'https://arxiv.org/abs/2211.01520', 'Nousi et al., PRD 2023. AresGW model 1: the architecture in the "Inside" section above.'],
-    ['Robustness of sensitivity evaluations for gravitational wave detection algorithms', 'https://arxiv.org/abs/2509.05283', 'Koloniari et al. 2025. The paper this project reproduces. Read last: by then every figure in it will make sense.']
-  ];
-  document.getElementById('rd').innerHTML = rd.map(([t, u, w]) => `<li><b><a href="${u}">${t}</a></b><span>${w}</span></li>`).join('');
 }
 </script>
 </body>
