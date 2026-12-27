@@ -1,6 +1,6 @@
 # LIGO / AresGW sensitivity-robustness project — staged plan
 
-**Status: Phase 0 PASSED 2026-12-22 (`2026-12-22_phase0_notes.md`). Phase 1 PASSED 2026-12-24 (`2026-12-24_phase1_results.md`). Phase 2 authorized 2026-12-24, starting with the matched-threshold variance test.**
+**Status: Phase 0 PASSED 2026-12-22 (`2026-12-22_phase0_notes.md`). Phase 1 PASSED 2026-12-24 (`2026-12-24_phase1_results.md`). Phase 2 authorized 2026-12-24; matched-threshold test DONE 2026-12-27 (`2026-12-27_phase2_results.md`).**
 Written 2026-12-22. Everything below was verified on that date unless marked as an estimate.
 
 ---
@@ -31,9 +31,10 @@ offsets, then re-ran the AresGW deep-learning search on all of them. Two finding
 
 Their own stated limitations are the opening: **one algorithm (AresGW model 1), one noise
 epoch (O3a), ten datasets per category.** MLGWSC-1 had multiple submissions. O4 strain is
-now public. Nobody has evaluated a deep-learning gravitational-wave search on O4 real
-noise at all — AresGW model 2 (2024) and the December 2025 search paper (arXiv 2512.04516)
-are both still on O3.
+now public. Aframe (MIT/LIGO Lab) ran online during O4c, but no independent or offline
+evaluation of a deep-learning search on public O4 strain, and no robustness study on O4, has
+been found (corrected 2026-12-26; see `docs/2026-12-26_literature_check.md`). AresGW model 2
+(2024) and the December 2025 search paper (arXiv 2512.04516) are both still on O3.
 
 ### Why this is publishable as new
 

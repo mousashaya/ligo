@@ -327,7 +327,8 @@ td:first-child{font-weight:600;white-space:nowrap}
   <div class="phases">
     <div class="done"><small>Done 2026-12-23</small><b>Phase 0</b><p>Whole pipeline on simulated noise, 1 hour of data. Runs in 75 s on the Mac Studio, with GPU inference matching the original exactly.</p></div>
     <div class="done"><small>Done 2026-12-24</small><b>Phase 1</b><p>Reproduced every published number for the reference dataset, to within one injection. Found that the paper's detection counts and distances use different thresholds: the loudest background event, which here is the real event GW190511, against the next one down.</p></div>
-    <div><small>Under way · started 2026-12-24</small><b>Phase 2</b><p>Extend: a longer-background test, other MLGWSC-1 entries, and O4 real noise, which no deep-learning search has been evaluated on. See the next section.</p></div>
+    <div class="done"><small>First test done 2026-12-27</small><b>Phase 2</b><p>Ran all ten "both vary" datasets; each reproduces the paper. At the same threshold, sensitive volume varies about as much as the detection count (11.8% vs 10.3%): distance only looks stable because of the cube root and a gentler threshold. Setting the threshold from the single loudest background event is the main source of variation.</p></div>
+    <div><small>Next</small><b>O4</b><p>Build an O4 test set from public strain and repeat the evaluation. Aframe ran online inside the LVK during O4c; no independent evaluation on public O4 data has been found.</p></div>
   </div>
 
   <div class="cols" style="margin-top:28px">
@@ -363,7 +364,7 @@ td:first-child{font-weight:600;white-space:nowrap}
     <tbody>
       <tr><td>More draws on O3a</td><td>Generate more month-long datasets from the same noise file to tighten the paper's wide confidence intervals.</td><td>Compute only, ~14 h per dataset</td><td>Low: refines their numbers, nothing new</td></tr>
       <tr><td>Other MLGWSC-1 entries</td><td>Run the same tests on the other teams' searches. The paper covered only AresGW.</td><td>Depends on each team</td><td>Good, but blocked unless they released code (the challenge didn't require it)</td></tr>
-      <tr><td>O4 real noise</td><td>Build an O4 version of the 94 GB noise file from public GWOSC data: download several TB, pick clean stretches, apply quality vetoes, package in the challenge format. Then evaluate.</td><td>Weeks of data engineering</td><td>High: nobody has done it, and whoever builds the dataset sets the benchmark</td></tr>
+      <tr><td>O4 real noise</td><td>Build an O4 version of the 94 GB noise file from public GWOSC data: download several TB, pick clean stretches, apply quality vetoes, package in the challenge format. Then evaluate.</td><td>Weeks of data engineering</td><td>High: no independent O4 evaluation found (Aframe ran online in O4c, inside the LVK), and whoever builds the dataset sets the benchmark</td></tr>
     </tbody>
   </table>
 
@@ -397,7 +398,7 @@ td:first-child{font-weight:600;white-space:nowrap}
       <tr><td>Phase 1 reproduction succeeds</td><td>No</td><td>It validates our setup but adds nothing new. If it fails to match, that is worth a short comment.</td></tr>
       <tr><td>Silent skips in event removal</td><td>Maybe, small</td><td>Only if Phase 1 shows real events actually slipping through. A finding, not a paper.</td></tr>
       <tr><td>Longer background removes the variation</td><td>Possibly</td><td>A concrete methods result, cheap on the O3a data already downloading. Needs the literature check first.</td></tr>
-      <tr><td>O4 dataset + first O4 evaluation</td><td>Strongest</td><td>New dataset, first deep-learning evaluation on O4 noise, and the variation analysis repeated there. The biggest job.</td></tr>
+      <tr><td>O4 dataset + first O4 evaluation</td><td>Strongest</td><td>New dataset, first independent deep-learning evaluation on public O4 noise, and the variation analysis repeated there. The biggest job.</td></tr>
     </tbody>
   </table>
   <p style="margin-top:16px"><b>Plan:</b> finish Phase 1, run the longer-background test on O3a, check the literature, then decide on O4. If the background result holds up and is new, it and O4 together make a solid paper.</p>

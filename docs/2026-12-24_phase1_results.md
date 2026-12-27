@@ -82,3 +82,70 @@ the slid time). Their zeroed scores range from 0.50 to 0.99999, consistent with
 `/Volumes/Machine Learning/ligo/p1_ref/`: inj.hdf, fg.hdf, bg.hdf (98 GB, regenerable in
 8 h), ev_fg.hdf, ev_bg.hdf, score_contaminated.json, score_cleaned.json, eval_mdc.hdf.
 Keep the event lists (small); fg/bg can go once no rerun is needed.
+
+## The paper's own tables show the same offset (checked 2026-12-24)
+
+Compare each dataset before cleaning (Tables 3–6) with after (Tables 8–9), at FAR 1/month. If
+detections and distance shared a threshold, removing events would move both or neither. Instead:
+
+| Dataset | Detections before → after | Distance before → after (Mpc) |
+|---|---|---|
+| Both vary, off 0, seed 4 (Table 5/6 → 9) | 2863 → 2863 | 1468.54 → **1599.10** |
+| Identical inj, off 20 d, seed 3199 (Table 3/4 → 8) | 2307 → 2307 | 1480.37 → **1515.50** |
+| Both vary, off 15 d, seed 12 (Table 5/6 → 9) | 2847 → 2847 | 1534.40 → **1534.12** |
+
+The first two are what the offset predicts when a real event is the *second*-loudest
+background event: it sets the distance threshold (1 above) but not the detection threshold (0
+above). The third is a decrease, which removing background events cannot cause under any
+threshold rule: possibly a transcription slip. Our runs of seeds 4 and 12 will show which.
+
+All other rows are unchanged by cleaning in both metrics, or (the reference row) changed in both.
+
+**Correction 2026-12-25: the seed 4 row is not evidence for the offset.** Our run of seed 4
+reproduces the uncleaned numbers (2861 vs 2863; 1468.54 Mpc exact). But none of the listed real
+events is among its loudest background events: its two loudest are at 1243288511.79 and
+1244477372.07, neither near a listed time. So cleaning changes neither the 0-above nor the
+1-above threshold, and our cleaned 1/month numbers equal the uncleaned ones (2861 / 1468.54).
+Cleaning does change the 10-above threshold, and our cleaned distance there is **1598.66 Mpc**,
+close to Table 9's 1599.10. The likeliest reading is that Table 9's seed 4 distance holds the
+10/month value, i.e. a table error, not a threshold effect. The seed 3199 row (identical-injection
+category) remains unchecked; we cannot generate that category. Seed 12 is still to run.
+
+## Phase 2 started 2026-12-24 (user go-ahead)
+
+Matched-threshold test on the nine "both vary" datasets (Tables 5, 6, 9; slide buffer 240, so
+the stock generator reproduces them). `scripts/p2_dataset.sh` runs each end to end; two lanes in
+parallel; outputs in `/Volumes/Machine Learning/ligo/p2/`. The "identical injections" category
+needs slide buffer 900, which `generate_data.py` does not expose; the paper says the stock script
+was used, so how they set it is undocumented.
+
+### First Phase 2 results (2026-12-25)
+
+Seed 2371's first run failed at start-up (PyTorch shared-memory manager timeout when both lanes
+began inference within two minutes); `p2_dataset.sh` now records finished generation (`gen.ok`),
+retries inference once, and writes events via a temp file. Rerun OK.
+
+| Dataset | Paper N / S (1/month) | Ours N@0 / S@1 | Ours matched: N, S at 0 above → at 1 above |
+|---|---|---|---|
+| off 0, seed 4 | 2863 / 1468.54 | 2861 / 1468.54 | 2861, 1464.02 → 2884, 1468.54 |
+| off 5 d, seed 2371 | 2618 / 1595.04 | 2617 / 1595.04 | 2617, 1436.49 → 3605, 1595.04 |
+| — cleaned, seed 2371 | 2618 / 1595.04 | 2617 / 1595.04 | unchanged (no listed event near the loudest) |
+
+10/ and 100/month also match to within 2 detections and 0.12 Mpc. Seed 2371 shows how much
+rides on a single background event: moving the threshold from the loudest to the second-loudest
+background event changes detections by 38% (2617 → 3605) and distance by 11%.
+
+### Six datasets done (2026-12-26)
+
+Seeds 4, 2371, 12, 7419, 102 and 1823 all reproduce Tables 5/6 to within 4 detections and 0.44
+Mpc at 1/, 10/ and 100/month. Inference now runs ~81 min per file when the GPU is not shared.
+
+**Seed 12 anomaly resolved: reproduction noise, not a typo.** Our seed-12 distance is 1534.09
+Mpc both before and after cleaning (no listed event is near its loudest background events). The
+paper reports 1534.40 before and 1534.12 after. Both are within our ±0.44 Mpc agreement band, so
+the "decrease" is most likely two slightly different runs on the paper's side.
+
+Interim (7 datasets incl. the reference, uncleaned), CV across datasets:
+detections at 0 above 6.1%, at 1 above 7.2%; distance at 0 above 2.52%, at 1 above 2.58%.
+Detections still vary ~2.5–3× more than distance at matched thresholds, close to the factor 3
+the cube root alone predicts. Final numbers when all ten are in.

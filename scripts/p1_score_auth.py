@@ -14,7 +14,10 @@ the paper), under sage's MIT licence:
 Differences from the notebook are additions only: it logs which branch the
 real-event removal takes for each listed event (removed / no trigger /
 ambiguous), which the notebook skips silently, and it reports results at
-several FAR points as JSON.
+several FAR points as JSON. Under 'matched' it reports detections and
+sensitive distance at the SAME threshold, k background events above it
+(k = 0, 1, 9, 10, 99, 100); the notebook's published pairing is detections
+at k = 0/9/99 with distances at k = 1/10/100.
 
 Usage:
   python -I p1_score_auth.py --fg-data fg.hdf --inj inj.hdf \
@@ -169,6 +172,18 @@ def score(fg_data, inj, fgev, bgev, event_times=()):
     for k, name in ((0, '1/month'), (9, '10/month'), (99, '100/month')):
         out[name] = {'threshold_stat': float(th[k]), 'detections': int(nf[k]),
                      'sensitive_distance_mpc': float(rd[k])}
+    # both metrics at the SAME threshold, for k background events above it
+    desc = noise[::-1]
+    if use_chirp_distance:
+        w = massc[found[0].astype(int)] ** 2.5
+    else:
+        w = np.ones(len(found[0]))
+    out['matched'] = {}
+    for k in (0, 1, 9, 10, 99, 100):
+        sel = found[1] > desc[k]
+        v = prefactor * w[sel].sum() if use_chirp_distance else vtot / len(dist) * sel.sum()
+        out['matched'][str(k)] = {'threshold_stat': float(desc[k]), 'detections': int(sel.sum()),
+                                  'sensitive_distance_mpc': float((3 * v / (4 * np.pi)) ** (1 / 3))}
     if removal_log:
         br = [r['branch'] for r in removal_log]
         out['event_removal'] = {'listed': len(br),

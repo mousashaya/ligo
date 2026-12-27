@@ -27,14 +27,14 @@ datasets are generated, evaluated and deleted, since the published seeds regener
 
 ## Status
 
-**Phase 0 passed (2026-12-23). Phase 1 passed (2026-12-24). Phase 2 under way.** The full
+**Phase 0 passed (2026-12-23). Phase 1 passed (2026-12-24). Phase 2 matched-threshold test done (2026-12-27); O4 next.** The full
 pipeline runs natively on Apple Silicon, with no container and no CUDA.
 
 | Phase | What | Cost | Exit test |
 |---|---|---|---|
 | **0** ✅ | Prove the toolchain on simulated noise, 1 hour of data | Free, no big download | A sensitivity plot comes out without an error |
 | **1** ✅ | Reproduce the AUTh reference result on O3a real noise | ~179 GB, ~14 h per dataset | Match the reference dataset: **2892** detections and **1574.94 Mpc** at FAR 1/month (3475 and 1590.60 Mpc once real events are removed) |
-| **2** | Extend: more draws, other MLGWSC-1 submissions, **O4 real noise** | Multi-TB for O4 | — |
+| **2** | Extend: matched-threshold test on all ten "both vary" datasets ✅; then **O4 real noise** | ~57 h for the ten; multi-TB for O4 | — |
 
 What Phase 0 found, in brief (full record: [`docs/2026-12-22_phase0_notes.md`](docs/2026-12-22_phase0_notes.md)):
 
@@ -58,6 +58,17 @@ What Phase 1 found (full record: [`docs/2026-12-24_phase1_results.md`](docs/2026
 - **The event-removal code's silent-skip path had no effect** on this dataset.
 - Side test: AresGW gives top scores to chirps present in **one detector only**
   ([`docs/2026-12-23_single_detector_test.md`](docs/2026-12-23_single_detector_test.md)).
+
+What Phase 2 found (full record: [`docs/2026-12-27_phase2_results.md`](docs/2026-12-27_phase2_results.md)):
+
+- **All nine further "both vary" datasets reproduce** the paper's Tables 5, 6 and 9 to within 4
+  detections and 0.44 Mpc, and the ten-dataset CV intervals match the paper's to 0.1 point.
+- **At matched thresholds, sensitive volume varies as much as detection count** (11.8% vs 10.3%
+  at the loudest background event). Distance looks 4.5x more stable in the paper's convention
+  because of the cube root (x3) and its gentler threshold (x1.7).
+- **The threshold drives the variation:** detection-count CV is 10.3% at the loudest background
+  event, 6.6% one event lower, 1.7% at 100 above. Removing real events does not reduce it.
+- Literature check: [`docs/2026-12-26_literature_check.md`](docs/2026-12-26_literature_check.md).
 
 ![Phase 0 sensitivity curve, CPU vs GPU](results/phase0_sensitivity_cpu_vs_mps.png)
 
